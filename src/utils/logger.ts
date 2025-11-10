@@ -23,7 +23,10 @@ const consoleFormat = winston.format.combine(
 export const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
   format: logFormat,
-  defaultMeta: { service: process.env.SERVICE_NAME || 'unknown' },
+  defaultMeta: {
+    service: process.env.SERVICE_NAME || 'unknown',
+    environment: process.env.NODE_ENV || 'development',
+  },
   transports: [
     new winston.transports.File({
       filename: path.join(__dirname, '../../logs/error.log'),

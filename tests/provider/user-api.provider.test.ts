@@ -37,6 +37,12 @@ describe('User API Provider Verification', () => {
     durationSeconds?: number
   ): Promise<void> {
     try {
+      const headers: Record<string, string> = {};
+      if (process.env.TEST_RUN_ID) {
+        headers['X-Test-Run-Id'] = process.env.TEST_RUN_ID;
+        headers['X-Correlation-Id'] = process.env.TEST_RUN_ID;
+      }
+
       await axios.post(
         metricsEndpoint,
         {
@@ -46,7 +52,7 @@ describe('User API Provider Verification', () => {
           provider: 'user-provider',
           durationSeconds,
         },
-        { timeout: 2000 }
+        { timeout: 2000, headers }
       );
     } catch (error: any) {
       logger.warn('Unable to record provider pact metric', {
@@ -108,6 +114,7 @@ describe('User API Provider Verification', () => {
         duration: `${duration.toFixed(3)}s`,
         status: 'success',
         providerBaseUrl,
+        testRunId: process.env.TEST_RUN_ID,
       });
     } catch (error: any) {
       const duration = (Date.now() - testStart) / 1000;
@@ -124,6 +131,7 @@ describe('User API Provider Verification', () => {
         error: error?.message || String(error),
         duration: `${duration.toFixed(3)}s`,
         providerBaseUrl,
+        testRunId: process.env.TEST_RUN_ID,
       });
       throw error;
     }

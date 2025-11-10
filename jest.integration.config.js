@@ -16,5 +16,6 @@ module.exports = {
       tsconfig: 'tsconfig.json',
     },
   },
+  reporters: ['default', '<rootDir>/tests/reporters/logging-reporter.js'],
 };
 

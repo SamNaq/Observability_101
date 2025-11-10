@@ -1,6 +1,10 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+if (!process.env.SERVICE_NAME) {
+  process.env.SERVICE_NAME = 'provider';
+}
+
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { logger } from '../src/utils/logger';

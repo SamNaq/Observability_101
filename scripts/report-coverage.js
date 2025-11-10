@@ -51,7 +51,13 @@ axios
       metric,
       value: coveragePct,
     },
-    { timeout: 2000 }
+    {
+      timeout: 2000,
+      headers: {
+        'X-Test-Run-Id': process.env.TEST_RUN_ID || coverageMetric?.testRunId || 'coverage',
+        'X-Correlation-Id': process.env.TEST_RUN_ID || coverageMetric?.testRunId || 'coverage',
+      },
+    }
   )
   .then(() => {
     console.log(`[coverage] Reported ${metric} coverage for suite "${suite}" (${coveragePct}%) to ${endpoint}`);

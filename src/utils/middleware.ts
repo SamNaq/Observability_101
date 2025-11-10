@@ -9,6 +9,12 @@ export const metricsMiddleware = (
 ) => {
   const start = Date.now();
 
+  const headerTestRunId = req.get('x-test-run-id') || req.get('x-test-run');
+  const testRunId = headerTestRunId || process.env.TEST_RUN_ID;
+  if (testRunId) {
+    res.setHeader('X-Test-Run-Id', testRunId);
+  }
+
   res.on('finish', () => {
     const duration = (Date.now() - start) / 1000;
     const route = req.route?.path || req.path || 'unknown';
@@ -30,6 +36,8 @@ export const metricsMiddleware = (
       duration: `${duration.toFixed(3)}s`,
       ip: req.ip,
       userAgent: req.get('user-agent'),
+      testRunId,
+      correlationId: req.get('x-correlation-id') || testRunId,
     });
   });
 
@@ -47,6 +55,7 @@ export const errorHandler = (
     stack: err.stack,
     method: req.method,
     route: req.path,
+    testRunId: req.get('x-test-run-id') || process.env.TEST_RUN_ID,
   });
 
   res.status(500).json({

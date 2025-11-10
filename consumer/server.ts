@@ -1,6 +1,10 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+if (!process.env.SERVICE_NAME) {
+  process.env.SERVICE_NAME = 'consumer';
+}
+
 import express, { Request, Response } from 'express';
 import axios from 'axios';
 import { Server } from 'http';

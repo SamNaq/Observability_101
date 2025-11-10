@@ -3,12 +3,17 @@ import fetch from 'node-fetch';
 
 const SUITE = 'smoke';
 const PROVIDER_BASE_URL = process.env.PROVIDER_URL || 'http://localhost:3001';
+const TEST_RUN_ID = process.env.TEST_RUN_ID || 'local';
 
 async function reportResult(status: 'pass' | 'fail') {
   try {
     await fetch(`${PROVIDER_BASE_URL}/internal/metrics/test-runs`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Test-Run-Id': TEST_RUN_ID,
+        'X-Correlation-Id': TEST_RUN_ID,
+      },
       body: JSON.stringify({ suite: SUITE, status }),
     });
   } catch (error) {
@@ -30,7 +35,11 @@ async function runWithMetrics(fn: () => Promise<void>) {
 describe('Smoke integration tests', () => {
   it('should report provider health', async () => {
     await runWithMetrics(async () => {
-      const response = await request(PROVIDER_BASE_URL).get('/health').expect(200);
+      const response = await request(PROVIDER_BASE_URL)
+        .get('/health')
+        .set('X-Test-Run-Id', TEST_RUN_ID)
+        .set('X-Correlation-Id', TEST_RUN_ID)
+        .expect(200);
       expect(response.body).toMatchObject({
         status: 'healthy',
         service: 'user-provider',
@@ -45,7 +54,12 @@ describe('Smoke integration tests', () => {
         email: `smoke-${Date.now()}@example.com`,
       };
 
-      const createResponse = await request(PROVIDER_BASE_URL).post('/api/users').send(payload).expect(201);
+      const createResponse = await request(PROVIDER_BASE_URL)
+        .post('/api/users')
+        .set('X-Test-Run-Id', TEST_RUN_ID)
+        .set('X-Correlation-Id', TEST_RUN_ID)
+        .send(payload)
+        .expect(201);
       expect(createResponse.body).toMatchObject({
         name: payload.name,
         email: payload.email,
@@ -54,7 +68,11 @@ describe('Smoke integration tests', () => {
       const { id } = createResponse.body;
       expect(id).toBeDefined();
 
-      const fetchResponse = await request(PROVIDER_BASE_URL).get(`/api/users/${id}`).expect(200);
+      const fetchResponse = await request(PROVIDER_BASE_URL)
+        .get(`/api/users/${id}`)
+        .set('X-Test-Run-Id', TEST_RUN_ID)
+        .set('X-Correlation-Id', TEST_RUN_ID)
+        .expect(200);
       expect(fetchResponse.body).toMatchObject({
         id,
         name: payload.name,
